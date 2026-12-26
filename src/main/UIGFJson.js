@@ -113,23 +113,22 @@ const importUIGF = async () => {
       let targetLang
       if (!isNew) targetLang = dataMap.get(uidData.uid).lang
       else targetLang = uidData.lang
-      if(!idJson[targetLang] && (!uidData.list[0].name || !uidData.list[0].item_type || !uidData.list[0].rank_type)) targetLang = config.lang
+      const first = uidData.list[0]
+      if (!idJson[targetLang] && (!first || !first.name || !first.item_type || !first.rank_type)) targetLang = config.lang
 
-      let idTargetLangJson = idJson[targetLang]
+      const idTargetLangJson = idJson[targetLang]
 
       uidData.list.forEach(recordEntry => {
-        let rank_type
-        if (idTargetLangJson?.[recordEntry.item_id].rank_type) rank_type = String(idTargetLangJson[recordEntry.item_id].rank_type)
-        else rank_type = recordEntry.rank_type
+        const item = idTargetLangJson?.[recordEntry.item_id]
         resultTemp.push({
           gacha_id: recordEntry.gacha_id,
           gacha_type: recordEntry.gacha_type,
           item_id: recordEntry.item_id,
           count: recordEntry.count ?? "1",
           time: convertTimeZone(recordEntry.time, uidData.timezone, region_time_zone),
-          name: idTargetLangJson?.[recordEntry.item_id].name ?? recordEntry.name,
-          item_type: idTargetLangJson?.[recordEntry.item_id].item_type ?? recordEntry.item_type,
-          rank_type: rank_type,
+          name: item?.name ?? recordEntry.name,
+          item_type: item?.item_type ?? recordEntry.item_type,
+          rank_type: item?.rank_type != null ? String(item.rank_type) : recordEntry.rank_type,
           id: recordEntry.id
         })
       })
