@@ -103,6 +103,7 @@ const importUIGF = async () => {
       return
     }
     jsonData.nap.forEach(uidData => {
+      if (typeof uidData.uid === 'number') uidData.uid = String(uidData.uid)
       const resultTemp = []
       const isNew = !Boolean(dataMap.has(uidData.uid))
 

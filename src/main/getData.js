@@ -88,12 +88,14 @@ const readData = async () => {
         });
       });
       if (data.uid) {
+        data.uid = String(data.uid)
         dataMap.set(data.uid, data)
       }
     } catch (e) {
       sendMsg(e, 'ERROR')
     }
   }
+  if (config.current) config.current = String(config.current)
   if ((!config.current && dataMap.size) || (config.current && dataMap.size && !dataMap.has(config.current))) {
     await changeCurrent(dataMap.keys().next().value)
   }
