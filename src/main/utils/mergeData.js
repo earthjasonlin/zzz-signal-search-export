@@ -27,8 +27,6 @@ const mergeData = (local, origin) => {
     const localUid = local.uid
     const originUid = origin.uid
     if (localUid !== originUid) return origin.result
-    const originResult = new Map(localResult)
-    for (let [key, value] of origin.result) {
     const originResult = new Map()
     for (const [key, value] of localResult) {
       originResult.set(key, mergeList(value))
