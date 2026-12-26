@@ -1,4 +1,34 @@
-const { mergeList } = require('./mergeData')
+const { mergeData, mergeList } = require('./mergeData')
+
+test('mergeData keeps local channels when the import is empty', () => {
+  const records = [{ id: '1682521800010412850' }]
+  const local = { uid: '100000001', result: new Map([['2', records]]) }
+  const merged = mergeData(local, { uid: local.uid, result: new Map() })
+
+  expect(merged).toEqual(local.result)
+  expect(merged.get('2')).not.toBe(records)
+})
+
+test('mergeData merges every imported channel and keeps local-only channels', () => {
+  const first = { id: '1682521800010412850' }
+  const second = { id: '1682521800010412851' }
+  const third = { id: '1682521800010412852' }
+  const fourth = { id: '1682521800010412853' }
+  const local = {
+    uid: '100000001',
+    result: new Map([['2', [second]], ['5', [third]]])
+  }
+  const incoming = {
+    uid: local.uid,
+    result: new Map([['2', [first, second]], ['102', [fourth]]])
+  }
+
+  const merged = mergeData(local, incoming)
+  expect(merged.get('2')).toEqual([first, second])
+  expect(merged.get('5')).toEqual([third])
+  expect(merged.get('102')).toEqual([fourth])
+  expect(merged.get('102')).not.toBe(incoming.result.get('102'))
+})
 
 test('mergeList successed', () => {
   const listA = [{
