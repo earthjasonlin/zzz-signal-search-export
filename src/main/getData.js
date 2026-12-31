@@ -17,6 +17,7 @@ let apiDomain = 'https://public-operation-nap.mihoyo.com'
 const saveData = async (data, url) => {
   const obj = Object.assign({}, data)
   obj.result = [...obj.result]
+  if (obj.typeMap instanceof Map) obj.typeMap = [...obj.typeMap]
   await config.save()
   await saveJSON(`gacha-list-${data.uid}.json`, obj)
 }
@@ -78,7 +79,9 @@ const readData = async () => {
   for (let [name, dataPath] of fileMap) {
     try {
       const data = await readJSON(dataPath, name)
-      data.typeMap = new Map(data.typeMap) || defaultTypeMap
+      // Older saves serialized the channel Map as {}. Keep the signal records readable.
+      const channels = data.typeMap
+      data.typeMap = new Map(Array.isArray(channels) ? channels : Object.entries(channels || {}))
       data.result = new Map(data.result)
       data.result.forEach((value, key) => {
         value.forEach(item => {
