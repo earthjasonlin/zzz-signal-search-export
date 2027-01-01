@@ -148,7 +148,7 @@ const importUIGF = async () => {
       if (isNew) {
         data = { result: mergedData, time: Date.now(), uid: uidData.uid, lang: targetLang, region_time_zone: uidData.timezone, deleted: false }
       } else {
-        data = { result: mergedData, time: Date.now(), uid: dataMap.get(uidData.uid).uid, lang: targetLang, region_time_zone: dataMap.get(uidData.uid).region_time_zone, deleted: dataMap.get(uidData.uid).deleted }
+        data = { ...dataMap.get(uidData.uid), result: mergedData, time: Date.now(), lang: targetLang }
       }
       
       saveData(data, '')
