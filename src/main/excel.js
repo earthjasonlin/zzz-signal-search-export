@@ -4,6 +4,8 @@ const { app, ipcMain, dialog } = require('electron')
 const fs = require('fs-extra')
 const path = require('path')
 const i18n = require('./i18n')
+const config = require('./config')
+const gachaTypes = new Map(require('../gachaType.json'))
 
 function pad(num) {
   return `${num}`.padStart(2, "0");
@@ -55,11 +57,12 @@ const start = async () => {
   const data = dataMap.get(current)
   // https://github.com/sunfkny/genshin-gacha-export-js/blob/main/index.js
   const workbook = new ExcelJS.Workbook()
+  const channels = gachaTypes.get(data.lang) || gachaTypes.get(config.lang) || []
   for (let [key, value] of data.result) {
-    const name = data.typeMap.get(key)
+    const name = data.typeMap?.get(key) || channels.find(type => type.key === key)?.name || String(key)
     const sheet = workbook.addWorksheet(name.replace(/[*?:\/\\]/g, ' '), {views: [{state: 'frozen', ySplit: 1}]})
     let width = [24, 14, 8, 8, 8, 8, 8]
-    if (!data.lang.includes('zh-')) {
+    if (!data.lang?.includes('zh-')) {
       width = [24, 32, 16, 12, 12, 12, 8]
     }
     const excelKeys = ['time', 'name', 'type', 'rank', 'total', 'pity', 'remark']
