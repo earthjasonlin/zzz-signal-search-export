@@ -102,7 +102,7 @@ const importUIGF = async () => {
       console.error('UIGF格式错误')
       return
     }
-    jsonData.nap.forEach(uidData => {
+    for (const uidData of jsonData.nap) {
       if (typeof uidData.uid === 'number') uidData.uid = String(uidData.uid)
       const resultTemp = []
       const isNew = !Boolean(dataMap.has(uidData.uid))
@@ -115,12 +115,15 @@ const importUIGF = async () => {
       if (!isNew) targetLang = dataMap.get(uidData.uid).lang
       else targetLang = uidData.lang
       const first = uidData.list[0]
-      if (!idJson[targetLang] && (!first || !first.name || !first.item_type || !first.rank_type)) targetLang = config.lang
+      if (!idJson[targetLang] && (!targetLang || !first?.name || !first?.item_type)) targetLang = config.lang
 
       const idTargetLangJson = idJson[targetLang]
+      // Rarity is the same in every language, even if the import has no local dictionary.
+      const rankMap = idTargetLangJson ?? idJson['zh-cn']
 
       uidData.list.forEach(recordEntry => {
         const item = idTargetLangJson?.[recordEntry.item_id]
+        const rank = rankMap?.[recordEntry.item_id]?.rank_type
         resultTemp.push({
           gacha_id: recordEntry.gacha_id,
           gacha_type: recordEntry.gacha_type,
@@ -129,7 +132,7 @@ const importUIGF = async () => {
           time: convertTimeZone(recordEntry.time, uidData.timezone, region_time_zone),
           name: item?.name ?? recordEntry.name,
           item_type: item?.item_type ?? recordEntry.item_type,
-          rank_type: item?.rank_type != null ? String(item.rank_type) : recordEntry.rank_type,
+          rank_type: recordEntry.rank_type ?? (rank != null ? String(rank) : undefined),
           id: recordEntry.id
         })
       })
@@ -151,10 +154,10 @@ const importUIGF = async () => {
         data = { ...dataMap.get(uidData.uid), result: mergedData, time: Date.now(), lang: targetLang }
       }
       
-      saveData(data, '')
-      changeCurrent(uidData.uid)
+      await saveData(data, '')
       dataMap.set(uidData.uid, data)
-    })
+      await changeCurrent(uidData.uid)
+    }
     return {
       dataMap,
       current: config.current

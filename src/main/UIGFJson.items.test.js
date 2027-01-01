@@ -48,3 +48,20 @@ test('an unknown item keeps its imported fields alongside localized items', asyn
 test.each(['fr-fr', undefined])('an empty history can be imported with language %j', async lang => {
   expect(await importSignals(lang, [])).toEqual(new Map())
 })
+
+test('fills missing ranks from the Chinese dictionary without changing the import language', async () => {
+  const uid = '100000001'
+  const common = { gacha_type: '2', time: '2026-01-02 12:00:00', item_id: '12001' }
+  const list = [
+    { ...common, id: '1', name: 'Original', item_type: 'W-Engine' },
+    { ...common, id: '2', name: 'Original', item_type: 'W-Engine', rank_type: '3' }
+  ]
+  fs.readJsonSync.mockReturnValue({
+    info: { version: 'v4.1' },
+    nap: [{ uid, lang: 'fr-fr', timezone: 8, list }]
+  })
+  const { dataMap } = await importJson()
+  const account = dataMap.get(uid)
+  expect(account.lang).toBe('fr-fr')
+  expect(account.result.get('2').map(item => item.rank_type)).toEqual(['2', '3'])
+})

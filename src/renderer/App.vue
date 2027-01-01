@@ -73,7 +73,7 @@
             dataMap &&
             (dataMap.size > 1 || (dataMap.size === 1 && state.current === 0))
           "
-          class="w-44"
+          class="!w-44"
           @change="changeCurrent"
           v-model="uidSelectText"
         >

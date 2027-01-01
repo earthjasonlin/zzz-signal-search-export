@@ -11,6 +11,7 @@ const itemCount = (map, name) => {
 const order = ['2', '3', '5', '102', '103', '1']
 
 const gachaDetail = (data) => {
+  if (!data) return
   const detailMap = new Map()
   for (let key of order) {
     if (!data.has(key)) continue

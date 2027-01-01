@@ -1,5 +1,25 @@
 const { mergeData, mergeList } = require('./mergeData')
 
+test('first import and new banners sort and deduplicate warp IDs', () => {
+  const uid = '100000001'
+  const first = { id: '1682521800010412850' }
+  const next = { id: '1682521800010412851' }
+  const rows = [next, first, next]
+  const incoming = { uid, result: new Map([['2', rows]]) }
+  const local = { uid, result: new Map([['5', [next]]]) }
+
+  expect(mergeData(undefined, incoming).get('2')).toEqual([first, next])
+  const merged = mergeData(local, incoming)
+  expect(merged.get('2')).toEqual([first, next])
+  expect(merged.get('5')).toEqual([next])
+  expect(rows).toEqual([next, first, next])
+})
+
+test('keep legacy rows without usable IDs on first import', () => {
+  const result = new Map([['2', [{}, {}]]])
+  expect(mergeData(undefined, { uid: '1', result })).toEqual(result)
+})
+
 test('mergeData keeps local channels when the import is empty', () => {
   const records = [{ id: '1682521800010412850' }]
   const local = { uid: '100000001', result: new Map([['2', records]]) }
