@@ -1,15 +1,15 @@
 import * as IconComponents from '@element-plus/icons-vue'
 
 const weaponTypeNames = new Set([
-  '音擎', 'W-Engines', '音擎'
+  '音擎', 'W-Engines', '音動機', 'W-엔진'
 ])
 
 const bangbooTypeNames = new Set([
-  '邦布', 'Bangboo', '邦布'
+  '邦布', 'Bangboo', 'ボンプ', '「Bangboo」'
 ])
 
 const characterTypeNames = new Set([
-  '代理人', 'Agents', '代理人'
+  '代理人', 'Agents', 'エージェント', '에이전트'
 ])
 
 const isCharacter = (name) => characterTypeNames.has(name)
